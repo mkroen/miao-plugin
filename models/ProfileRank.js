@@ -1,3 +1,4 @@
+import { visibleRows } from './GroupRankScope.js'
 import lodash from 'lodash'
 import moment from '../components/Moment.js'
 import { Cfg, Common, Data, Version } from '#miao'
@@ -377,6 +378,10 @@ export default class ProfileRank {
     }
     if (!lodash.isNumber(rank)) {
       rank = await redis.zRevRank(typeKey, this.uid)
+    }
+    if (this.bound) {
+      const index = (await visibleRows(typeKey, this.bound)).findIndex(row => row.value === this.uid)
+      rank = index < 0 ? null : index
     }
     if (rank === null) {
       rank = 99

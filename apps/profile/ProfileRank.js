@@ -1,3 +1,4 @@
+import { groupBindings, mayRefresh, rebuildGs, visibleRows } from '../../models/GroupRankScope.js'
 import ProfileDetail from './ProfileDetail.js'
 import { Data, Common, Format, Cfg } from '#miao'
 import { Button, Character, ProfileRank, ProfileDmg, Player } from '#miao.models'
@@ -56,8 +57,18 @@ export async function groupRank(e) {
     e.reply('本群已关闭群排名，群管理员或Bot主人可通过【#启用排名】启用...')
     return true
   }
+  let bound
+  if (!e.isSr) {
+    try {
+      bound = await groupBindings(e)
+    } catch {
+      await e.reply('暂时无法核实群成员或原神绑定，请稍后再试。')
+      return true
+    }
+  }
+  const rows = (id, count) => visibleRows(`miao:rank:${groupId}:${mode}:${id}`, bound, count)
   if (type === 'detail') {
-    let uid = await ProfileRank.getGroupMaxUid(groupId, char.id, mode)
+    let uid = bound ? (await rows(char.id, 1))[0]?.value : await ProfileRank.getGroupMaxUid(groupId, char.id, mode)
     if (uid) {
       e.uid = uid
       return await ProfileDetail.render(e, char)
@@ -74,12 +85,16 @@ export async function groupRank(e) {
     } else {
       let uids = []
       if (char) {
-        uids = await ProfileRank.getGroupUidList(groupId, char ? char.id : '', mode)
+        uids = bound ? await rows(char.id, groupCfg.number) : await ProfileRank.getGroupUidList(groupId, char.id, mode)
       } else {
         uids = await ProfileRank.getGroupMaxUidList(groupId, mode, game)
+        if (bound) {
+          for (const item of uids) item.uid = (await rows(item.charId, 1))[0]?.value
+          uids = uids.filter(item => item.uid)
+        }
       }
       if (uids.length > 0) {
-        return renderCharRankList({ e, uids, char, mode, groupId })
+        return renderCharRankList({ e, uids, char, mode, groupId, bound })
       } else {
         if (e.isSr) {
           e.reply(['暂无排名：请通过【*面板】查看角色面板以更新排名信息...', new Button(e).profile(char)])
@@ -130,12 +145,16 @@ export async function refreshRank(e) {
   if (!groupId) {
     return true
   }
-  if (!e.isMaster && !this.e.member?.is_admin) {
-    e.reply('只有主人及群管理员可刷新排名...')
+  if (e.isSr ? (!e.isMaster && !e.member?.is_admin) : !mayRefresh(e)) {
+    e.reply('只有机器人主人、群主及群管理员可刷新排名...')
     return true
   }
   e.reply('面板数据刷新中，等待时间可能较长，请耐心等待...')
   let game = e.isSr ? 'sr' : 'gs'
+  if (game === 'gs') {
+    await rebuildGs(e, ProfileRank, Player)
+    return true
+  }
   await ProfileRank.resetRank({ groupId, game })
   let uidMap = await ProfileRank.getUserUidMap(e, game)
   let count = 0
@@ -178,7 +197,7 @@ export async function manageRank(e) {
   }
 }
 
-async function renderCharRankList({ e, uids, char, mode, groupId }) {
+async function renderCharRankList({ e, uids, char, mode, groupId, bound }) {
   let list = []
   for (let ds of uids) {
     let uid = ds.uid || ds.value
@@ -191,7 +210,13 @@ async function renderCharRankList({ e, uids, char, mode, groupId }) {
 
     if (profile) {
       let profileRank = await ProfileRank.create({ groupId, uid })
-      let data = await profileRank.getRank(profile, true)
+      let data = bound
+        ? { mark: await profileRank.getTypeValue(profile, 'mark'), dmg: await profileRank.getTypeValue(profile, 'dmg') }
+        : await profileRank.getRank(profile, true)
+      if (bound && data.dmg) {
+        const order = mode === 'dmg' && char ? uids : await visibleRows(profileRank.key(profile, 'dmg'), bound)
+        data.dmg.rank = order.findIndex(row => row.value === uid) + 1 || 99
+      }
       let mark = data?.mark?.data
       let tmp = {
         uid,
@@ -218,7 +243,7 @@ async function renderCharRankList({ e, uids, char, mode, groupId }) {
         }
       }
       if (uid) {
-        let userInfo = await ProfileRank.getUidInfo(uid)
+        let userInfo = bound ? bound.get(uid) : await ProfileRank.getUidInfo(uid)
         try {
           if (userInfo?.qq && e?.group?.pickMember) {
             let member = e.group.pickMember(userInfo.qq)

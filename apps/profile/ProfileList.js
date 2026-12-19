@@ -1,3 +1,4 @@
+import { groupBindings } from '../../models/GroupRankScope.js'
 import lodash from 'lodash'
 import { getTargetUid } from './ProfileCommon.js'
 import { Common, Data } from '#miao'
@@ -117,7 +118,18 @@ const ProfileList = {
 
     let groupId = e.group_id
     if (groupId) {
-      rank = await ProfileRank.create({ groupId, uid, qq: e.user_id })
+      let bound
+      if (player.game === 'gs') {
+        try {
+          bound = await groupBindings(e)
+        } catch {
+          bound = new Map() // Panel viewing must still work when membership cannot be verified.
+        }
+      }
+      if (!bound || bound.has(String(uid))) {
+        rank = await ProfileRank.create({ groupId, uid, qq: e.user_id })
+        rank.bound = bound
+      }
     }
     const rankCfg = await ProfileRank.getGroupCfg(groupId)
     const groupRank = rank && (cfg?.diyCfg?.groupRank || false) && rankCfg.status !== 1
