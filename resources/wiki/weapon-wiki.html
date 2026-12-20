@@ -1,0 +1,305 @@
+{{extend defaultLayout}}
+
+{{block 'css'}}
+<link rel="stylesheet" type="text/css" href="{{_res_path}}/wiki/weapon-wiki.css"/>
+{{/block}}
+
+{{block 'main'}}
+{{if isSr}}
+<div class="atlas-card sr-card">
+  <div class="side-rail">
+    <div class="rail-watermark">光锥图鉴</div>
+    <div class="rail-footer">
+      <div class="rail-meta">
+        <div class="rail-key">▼数据</div>
+        <div class="rail-val">Miao-Meta</div>
+      </div>
+      <div class="rail-meta">
+        <div class="rail-key">▼类型</div>
+        <div class="rail-val">星铁光锥</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-panel">
+    <div class="sr-art-stage">
+      <div class="lc-back-plate"></div>
+      <div class="lc-frame">
+        {{if heroImg}}
+        <img class="lc-splash" src="{{_res_path}}/{{heroImg}}" alt="{{name}}"/>
+        {{/if}}
+      </div>
+      <div class="lc-path-anchor">
+        <div class="lc-path-circle">
+          {{if typeIcon}}
+          <img src="{{typeIcon.startsWith('file://') ? typeIcon : (_res_path + '/' + typeIcon)}}" alt="{{typeLabel}}"/>
+          {{else}}
+          <span class="lc-path-fallback">{{typeLabel.slice(0, 1)}}</span>
+          {{/if}}
+        </div>
+        <div class="lc-path-ribbon">{{typeLabelSpaced}}</div>
+      </div>
+      <div class="lc-star-row">
+        {{each stars}}
+        <span class="lc-star">✦</span>
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="sr-content-col">
+      <div class="top-header-row">
+        <div class="title-block">
+          <div class="item-eyebrow">{{id}} · {{star}}★ LIGHT CONE</div>
+          <div class="item-name">{{name}}</div>
+          {{if storySnippetLines && storySnippetLines.length > 0}}
+          <div class="item-snippet">
+            {{each storySnippetLines line}}
+            <div>{{line}}</div>
+            {{/each}}
+          </div>
+          {{/if}}
+        </div>
+
+        <div class="top-stats sr-stats">
+          {{each stats.summary st}}
+          <div class="top-stat-col">
+            <div class="stat-ribbon">{{st.label}}</div>
+            <div class="stat-big-num">{{st.value}}</div>
+          </div>
+          {{/each}}
+        </div>
+      </div>
+
+      <div class="block-bar">
+        <span class="bar-tri">▶</span>
+        <span class="bar-tag">光锥技能</span>
+        <span class="bar-name">{{passiveTitle}}</span>
+      </div>
+      <div class="effect-box">{{@passiveHtml}}</div>
+
+      <div class="sr-bottom-grid">
+        <div class="sr-bottom-left">
+          <div class="block-bar compact">
+            <span class="bar-tri">▶</span>
+            <span class="bar-tag">{{sigChar ? '适配角色' : '基础属性'}}</span>
+          </div>
+          <div class="info-box">
+            {{if sigChar}}
+            <div class="sig-char-card">
+              <div class="sig-avatar-wrap">
+                {{if sigChar.face}}
+                <img src="{{_res_path}}/{{sigChar.face}}" alt="{{sigChar.name}}"/>
+                {{/if}}
+                <span class="sig-badge">专属光锥</span>
+              </div>
+              <div class="sig-char-meta">
+                <div class="sig-char-name">{{sigChar.name}}</div>
+                <div class="sig-char-sub">命途：{{typeLabel}} · {{star}}星光锥</div>
+                <div class="sig-lv1-row">
+                  {{each stats.summary st}}
+                  <span>{{st.label.slice(0, 2)}} {{st.sub}}</span>
+                  {{/each}}
+                </div>
+              </div>
+            </div>
+            {{else}}
+            <div class="generic-info">
+              <div class="generic-line"><span>命途限制</span><strong>{{typeLabel}}</strong></div>
+              <div class="generic-line"><span>满级上限</span><strong>Lv.80 · 叠影 1~5 阶</strong></div>
+              <div class="generic-lv1">
+                {{each stats.summary st}}
+                <span>{{st.label}} {{st.sub}}</span>
+                {{/each}}
+              </div>
+            </div>
+            {{/if}}
+          </div>
+        </div>
+
+        <div class="sr-bottom-right">
+          <div class="block-bar compact">
+            <span class="bar-tri">▶</span>
+            <span class="bar-tag">升级材料</span>
+            <span class="bar-sub">Lv.1 → 80</span>
+          </div>
+          <div class="mat-box">
+            <div class="sr-mat-grid">
+              {{each materials mat}}
+              <div class="sr-mat-tile star-tile-{{mat.star}}">
+                <div class="sr-mat-pic">
+                  {{if mat.icon}}
+                  <img src="{{mat.icon.startsWith('file://') ? mat.icon : (_res_path + '/' + mat.icon)}}" alt="{{mat.name}}"/>
+                  {{/if}}
+                </div>
+                <div class="sr-mat-num">{{mat.countText}}</div>
+              </div>
+              {{/each}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="right-edge-bar"></div>
+</div>
+{{else}}
+<div class="atlas-card gs-card">
+  <div class="side-rail">
+    <div class="gs-top-mark">原神</div>
+    <div class="rail-watermark gs-watermark">武器图鉴</div>
+    <div class="rail-footer">
+      <div class="rail-meta">
+        <div class="rail-key">▼数据</div>
+        <div class="rail-val">Miao-Meta</div>
+      </div>
+      <div class="rail-meta">
+        <div class="rail-key">▼类型</div>
+        <div class="rail-val">{{typeLabel}}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-panel">
+    <div class="gs-art-stage">
+      <div class="gs-medallion">
+        <div class="gs-medallion-inner">
+          {{if heroImg}}
+          <img class="gs-weapon-img" src="{{_res_path}}/{{heroImg}}" alt="{{name}}"/>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+
+    <div class="gs-content-col">
+      <div class="top-header-row">
+        <div class="title-block">
+          <div class="gs-star-line">
+            {{if typeIcon}}
+            <img class="gs-type-icon" src="{{_res_path}}/{{typeIcon}}" alt="{{typeLabel}}"/>
+            {{/if}}
+            {{each stars}}
+            <span class="gs-star">★</span>
+            {{/each}}
+          </div>
+          <div class="item-name">「{{name}}」</div>
+          {{if descText}}
+          <div class="item-snippet gs-desc">{{descText}}</div>
+          {{/if}}
+        </div>
+
+        <div class="top-stats gs-stats">
+          {{each stats.summary st}}
+          <div class="top-stat-col">
+            <div class="stat-ribbon">{{st.label}}</div>
+            <div class="stat-big-num">{{st.value}}</div>
+          </div>
+          {{/each}}
+        </div>
+      </div>
+
+      {{if passiveHtml}}
+      <div class="block-bar">
+        <span class="bar-tri">▶</span>
+        <span class="bar-tag">武器效果</span>
+        <span class="bar-name">{{passiveTitle}}</span>
+      </div>
+      <div class="effect-box gs-effect-box">{{@passiveHtml}}</div>
+      {{/if}}
+
+      <div class="gs-bottom-grid">
+        <div class="gs-col-appear">
+          <div class="block-bar compact">
+            <span class="bar-tri">▶</span>
+            <span class="bar-tag">外观与成长</span>
+          </div>
+          <div class="info-box gs-appear-box">
+            {{if iconImg && awakenImg}}
+            <div class="gs-awaken-pair">
+              <div class="gs-awaken-cell">
+                <div class="gs-awaken-thumb star-tile-{{star}}">
+                  <img src="{{_res_path}}/{{iconImg}}" alt="突破前"/>
+                </div>
+                <span>突破前</span>
+              </div>
+              <span class="gs-awaken-arrow">→</span>
+              <div class="gs-awaken-cell">
+                <div class="gs-awaken-thumb star-tile-{{star}}">
+                  <img src="{{_res_path}}/{{awakenImg}}" alt="突破后"/>
+                </div>
+                <span>突破后</span>
+              </div>
+            </div>
+            {{/if}}
+            <div class="gs-mini-table">
+              {{each stats.miniGrowth row}}
+              <div class="gs-mini-row">
+                <span class="mini-lv">{{row.lv}}</span>
+                <span class="mini-val">攻 {{row.atk}}</span>
+                {{if row.bonus}}
+                <span class="mini-val">{{row.bonus}}</span>
+                {{/if}}
+              </div>
+              {{/each}}
+            </div>
+          </div>
+        </div>
+
+        <div class="gs-col-char">
+          <div class="block-bar compact">
+            <span class="bar-tri">▶</span>
+            <span class="bar-tag">适用角色</span>
+          </div>
+          <div class="info-box gs-char-box">
+            {{if sigChar}}
+            <div class="gs-char-avatar-tile">
+              <div class="gs-char-ring">
+                {{if sigChar.face}}
+                <img src="{{_res_path}}/{{sigChar.face}}" alt="{{sigChar.name}}"/>
+                {{/if}}
+              </div>
+              <div class="gs-char-tag">同期UP / 专武</div>
+              <div class="gs-char-name">{{sigChar.name}}</div>
+            </div>
+            {{else}}
+            <div class="gs-char-empty">
+              <div class="gs-char-type">{{star}}星 · {{typeLabel}}</div>
+              <div class="gs-char-note">通用{{typeLabel}}，按副词条与特效适配角色</div>
+            </div>
+            {{/if}}
+          </div>
+        </div>
+
+        <div class="gs-col-mat">
+          <div class="block-bar compact">
+            <span class="bar-tri">▶</span>
+            <span class="bar-tag">突破素材</span>
+          </div>
+          <div class="info-box gs-mat-box">
+            {{each materialSeries row}}
+            <div class="gs-mat-row">
+              <div class="gs-mat-icon star-ring-{{row.star}}">
+                {{if row.icon}}
+                <img src="{{_res_path}}/{{row.icon}}" alt="{{row.seriesName}}"/>
+                {{/if}}
+              </div>
+              <div class="gs-mat-meta">
+                <div class="gs-mat-title">{{row.seriesName}}</div>
+                <div class="gs-mat-sub">
+                  {{if row.scheduleDays}}
+                  <span class="schedule-pill">{{row.scheduleDays}}</span>
+                  {{/if}}
+                  <span>{{row.subText}}</span>
+                </div>
+              </div>
+              <div class="gs-mat-seq">{{row.countSeq}}</div>
+            </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="right-edge-bar"></div>
+</div>
+{{/if}}
+{{/block}}

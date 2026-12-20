@@ -1,0 +1,141 @@
+{{extend defaultLayout}}
+
+{{block 'css'}}
+<link rel="stylesheet" type="text/css" href="{{_res_path}}/wiki/artifact-wiki.css"/>
+{{/block}}
+
+{{block 'main'}}
+{{if isSr}}
+<div class="sr-relic-card">
+  <div class="sr-left-stage {{pieces.length <= 2 ? 'planar-stage' : 'cavern-stage'}}">
+    <div class="stage-top-tab"></div>
+    <div class="orbit-ring ring-outer"></div>
+    <div class="orbit-ring ring-inner"></div>
+
+    <div class="orbit-pieces">
+      {{each pieces p idx}}
+      <div class="orbit-piece pos-{{pieces.length}}-{{idx}}">
+        <div class="orbit-icon-ring">
+          {{if p.icon}}
+          <img src="{{_res_path}}/{{p.icon}}" alt="{{p.name}}"/>
+          {{/if}}
+        </div>
+        <div class="orbit-label">
+          <div class="orbit-slot">{{p.slotLabel}}</div>
+          <div class="orbit-name">{{p.name}}</div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="sr-right-panel">
+    <div class="sr-title-row">
+      <div class="sr-title-bar"></div>
+      <div class="sr-title-text">{{name}}</div>
+    </div>
+
+    <div class="sr-info-row">
+      <div class="sr-row-label">
+        <span class="sr-tri">▷</span>
+        <div class="sr-label-stack">
+          <span class="sr-en">TYPE</span>
+          <span class="sr-zh">遗器类型</span>
+        </div>
+      </div>
+      <div class="sr-row-box sr-meta-box">
+        <span class="sr-cat-text">{{categoryLabel}}</span>
+        {{if aliases && aliases.length > 0}}
+        <span class="sr-alias-group">
+          {{each aliases a}}
+          <span class="sr-alias-pill">{{a}}</span>
+          {{/each}}
+        </span>
+        {{/if}}
+      </div>
+    </div>
+
+    {{each effects ef}}
+    <div class="sr-info-row sr-effect-row">
+      <div class="sr-row-label">
+        <span class="sr-tri">▷</span>
+        <div class="sr-num-badge">
+          <span class="sr-num">0{{ef.label.slice(0, 1)}}</span>
+          <div class="sr-num-sub">
+            <span class="sr-en">{{ef.label.startsWith('2') ? 'TWO' : 'FOUR'}}<br/>PIECE</span>
+            <span class="sr-zh">件套</span>
+          </div>
+        </div>
+      </div>
+      <div class="sr-row-box sr-effect-box">{{@ef.html}}</div>
+    </div>
+    {{/each}}
+
+    <div class="sr-footer">
+      <span class="sr-footer-text">MIAO-PLUGIN · RELIC ATLAS</span>
+      <span class="sr-dots">
+        <i class="dot-ring"></i>
+        <i class="dot-ring filled"></i>
+        <i class="dot-ring"></i>
+        <i class="dot-ring filled warm"></i>
+      </span>
+    </div>
+  </div>
+</div>
+{{else}}
+<div class="gs-arti-card">
+  <div class="gs-banner">
+    <div class="gs-brand">GENSHIN IMPACT</div>
+    <div class="gs-arch">
+      <div class="gs-stars">
+        <span class="s4">★★★★</span>
+        <span class="s-sep">/</span>
+        <span class="s5">★★★★★</span>
+      </div>
+      <div class="gs-set-title">「{{name}}」</div>
+      {{if aliases && aliases.length > 0}}
+      <div class="gs-alias-strip">
+        {{each aliases a}}
+        <span class="gs-alias-chip">{{a}}</span>
+        {{/each}}
+      </div>
+      {{/if}}
+    </div>
+  </div>
+
+  <div class="gs-body">
+    <div class="gs-effects">
+      {{each effects ef}}
+      <div class="gs-ef-row">
+        <div class="gs-ef-pill {{ef.label.startsWith('2') ? 'pill-2' : 'pill-4'}}">
+          <span class="ef-num">{{ef.label.slice(0, 1)}}</span><span>件套</span>
+        </div>
+        <div class="gs-ef-text">{{@ef.html}}</div>
+      </div>
+      {{/each}}
+    </div>
+
+    <div class="gs-pieces">
+      {{each pieces p idx}}
+      <div class="gs-piece-bar {{idx % 2 === 1 ? 'align-right' : 'align-left'}}">
+        <div class="gs-diamond-frame">
+          {{if p.icon}}
+          <img src="{{_res_path}}/{{p.icon}}" alt="{{p.name}}"/>
+          {{/if}}
+        </div>
+        <div class="gs-piece-strip">
+          <div class="gs-piece-name">{{p.name}}</div>
+          <div class="gs-piece-slot">{{p.slotLabel}}</div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+
+    <div class="gs-bottom-bar">
+      <span>{{categoryLabel}} · 共 {{pieces.length}} 件</span>
+      <span>Miao-Plugin</span>
+    </div>
+  </div>
+</div>
+{{/if}}
+{{/block}}
