@@ -31,7 +31,12 @@ assert.equal(buffs[0].data.mastery({cons: 1}), 150)
 assert.equal(buffs[2].data.fypct({attr: {mastery: 1000}, calc: x => x}), 14)
 const weapon = weapons(x => x, (key, value) => ({[key]: value}))['秘星典谕']
 assert.equal(weapon[1].refine.mastery, 120)
-assert.equal(weapon[1].refine.stellarCdmg, 36)
+assert.equal(weapon[1].refine.stellarCdmg, undefined)
+assert.equal(weapon[2].refine.stellarCdmg, 36)
+assert.equal(weapon[2].refine.cdmg, undefined)
+for (const element of ['冰', '雷', '火', '水', '草', '风', '岩']) {
+  assert.equal(weapon[2].check({ element }), element === '冰' || element === '雷')
+}
 assert.equal(weapon[1].refine.cdmg, undefined)
 const types = details.map(detail => detail.dmg({ attr: { mastery: 500, atk: 1000 }, calc: x => x, talent }, { basic: (_, type) => type }))
 assert.deepEqual(types, ['stellar', 'stellar', 'stellar', 'q', 'q', 'stellar', 'stellar'])
