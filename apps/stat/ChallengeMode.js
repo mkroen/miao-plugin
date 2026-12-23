@@ -1,5 +1,5 @@
 import lodash from 'lodash'
-import { Cfg, Common } from '#miao'
+import { Cfg, Common, Format } from '#miao'
 import { MysApi, Player } from '#miao.models'
 
 const modes = {
@@ -180,20 +180,58 @@ export async function ChallengeMode (e) {
     })
   })
 
+  const knownAvatarIds = avatarIds.filter(id => player.hasAvatar(id))
   try {
-    await player.refreshTalent(avatarIds)
+    if (knownAvatarIds.length) {
+      await player.refreshTalent(knownAvatarIds)
+    }
   } catch (err) {
     logger.warn(`[miao-plugin][ChallengeMode] ${mode.title}天赋信息刷新失败`, err)
   }
   const avatars = player.getAvatarData(avatarIds)
+  const detailMap = {}
+  lodash.forEach(characterData.avatar_list, (item) => {
+    if (item?.id) {
+      detailMap[item.id] = item
+    }
+  })
   lodash.forEach(displayFloors, floor => {
     lodash.forEach(floor.nodes, node => {
-      node.avatarCards = lodash.map(node.avatars, battleAvatar => ({
-        ...avatars[battleAvatar.id],
-        level: battleAvatar.level ?? avatars[battleAvatar.id]?.level,
-        cons: battleAvatar.rank ?? avatars[battleAvatar.id]?.cons,
-        elem: battleAvatar.element || avatars[battleAvatar.id]?.elem
-      }))
+      node.avatarCards = lodash.map(node.avatars, battleAvatar => {
+        const base = avatars[battleAvatar.id]
+        if (base) {
+          return {
+            ...base,
+            level: battleAvatar.level ?? base.level,
+            cons: battleAvatar.rank ?? base.cons,
+            elem: battleAvatar.element || base.elem
+          }
+        }
+        const detail = detailMap[battleAvatar.id] || {}
+        const name = detail.name || battleAvatar.name || `角色${battleAvatar.id}`
+        const icon = detail.icon || battleAvatar.icon || ''
+        const equip = detail.equip
+        return {
+          id: battleAvatar.id,
+          name,
+          abbr: name,
+          level: battleAvatar.level ?? detail.level ?? 80,
+          star: detail.rarity ?? battleAvatar.rarity ?? 5,
+          cons: battleAvatar.rank ?? detail.rank ?? 0,
+          exCons: 0,
+          elem: Format.elem(detail.element || battleAvatar.element || '', 'phy', 'sr'),
+          face: icon,
+          gacha: icon,
+          equipmentUnknown: !equip,
+          weapon: equip ? {
+            name: equip.name || '',
+            star: equip.rarity || 5,
+            affix: equip.rank || 1,
+            img: equip.icon || ''
+          } : {},
+          artisSet: { imgs: [], names: [], abbrs: [] }
+        }
+      })
     })
   })
   delete data._res

@@ -100,8 +100,9 @@ const MysAvatar = {
           })
           avatar.artis = artis
         }
-        player.setAvatar(avatar, 'mys')
-        charIds[avatar.id] = true
+        if (player.setAvatar(avatar, 'mys') !== false) {
+          charIds[avatar.id] = true
+        }
       })
       // 若角色数据>8，则说明为带ck更新
       // 检查缓存，删除错误缓存的数据

@@ -1,5 +1,5 @@
 import lodash from 'lodash'
-import { Cfg, Common, Data } from '#miao'
+import { Cfg, Common, Data, Format } from '#miao'
 import { MysApi, Player } from '#miao.models'
 
 const rankIcons = [
@@ -50,8 +50,15 @@ export async function ChallengePeak (e) {
   player.setMysCharData(resDetail)
 
   const avatarIds = []
+  const battleAvatarMap = {}
   const addAvatar = (avatar) => {
-    if (avatar?.id && !avatarIds.includes(avatar.id)) {
+    if (!avatar?.id) {
+      return
+    }
+    if (!battleAvatarMap[avatar.id]) {
+      battleAvatarMap[avatar.id] = avatar
+    }
+    if (!avatarIds.includes(avatar.id)) {
       avatarIds.push(avatar.id)
     }
   }
@@ -60,16 +67,51 @@ export async function ChallengePeak (e) {
   })
   lodash.forEach(record.boss_record?.avatars, addAvatar)
 
+  const knownAvatarIds = avatarIds.filter(id => player.hasAvatar(id))
   try {
-    await player.refreshTalent(avatarIds)
+    if (knownAvatarIds.length) {
+      await player.refreshTalent(knownAvatarIds)
+    }
   } catch {
     logger.warn('[miao-plugin][ChallengePeak] 角色天赋信息刷新失败，使用已有角色数据')
   }
   const avatars = player.getAvatarData(avatarIds)
-  if (avatarIds.some(id => !avatars[id])) {
-    e.reply('异相仲裁角色信息获取失败')
-    return true
-  }
+  const detailMap = {}
+  lodash.forEach(resDetail.avatar_list, (item) => {
+    if (item?.id) {
+      detailMap[item.id] = item
+    }
+  })
+  lodash.forEach(avatarIds, (id) => {
+    if (avatars[id]) {
+      return
+    }
+    const detail = detailMap[id] || {}
+    const battle = battleAvatarMap[id] || {}
+    const name = detail.name || battle.name || `角色${id}`
+    const icon = detail.icon || battle.icon || ''
+    const equip = detail.equip
+    avatars[id] = {
+      id,
+      name,
+      abbr: name,
+      level: battle.level ?? detail.level ?? 80,
+      star: detail.rarity ?? battle.rarity ?? 5,
+      cons: battle.rank ?? detail.rank ?? 0,
+      exCons: 0,
+      elem: Format.elem(detail.element || battle.element || '', 'phy', 'sr'),
+      face: icon,
+      gacha: icon,
+      equipmentUnknown: !equip,
+      weapon: equip ? {
+        name: equip.name || '',
+        star: equip.rarity || 5,
+        affix: equip.rank || 1,
+        img: equip.icon || ''
+      } : {},
+      artisSet: { imgs: [], names: [], abbrs: [] }
+    }
+  })
 
   const rankIconType = resRole?.challenge_peak_best_record_brief?.challenge_peak_rank_icon_type
   const rankIcon = Math.max(0, rankIcons.indexOf(rankIconType))

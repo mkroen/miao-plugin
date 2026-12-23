@@ -7,8 +7,11 @@ import Attr from "../../attr/Attr.js"
 let MysPanelHSRData = {
   setAvatar(player, ds) {
     let char = Character.get(ds.id)
-    let avatar = player.getAvatar(ds.id, true)
     if (!char) {
+      return false
+    }
+    let avatar = player.getAvatar(ds.id, true)
+    if (!avatar) {
       return false
     }
 

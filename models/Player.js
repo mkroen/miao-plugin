@@ -178,6 +178,9 @@ export default class Player extends Base {
   // 设置角色数据
   setAvatar (ds, source = '') {
     let avatar = this.getAvatar(ds.id, true)
+    if (!avatar) {
+      return false
+    }
     avatar.setAvatar(ds, source)
   }
 
@@ -212,14 +215,14 @@ export default class Player extends Base {
     let avatars = this._avatars
     if (this.isGs) {
       // 兼容处理旅行者的情况
-      if (char.isTraveler && !create) {
+      if (char?.isTraveler && !create) {
         id = avatars['10000005'] ? 10000005 : 10000007
       }
     }
 
     if (this.isSr) {
       // 兼容处理开拓者的情况
-      if (char.isTrailblazer && !create) {
+      if (char?.isTrailblazer && !create) {
         switch (id * 1) {
           case 8001:
             id = avatars['8001'] ? 8001 : 8002
@@ -254,7 +257,11 @@ export default class Player extends Base {
 
     if (!avatars[id]) {
       if (create) {
-        avatars[id] = Avatar.create({ id }, this.game)
+        let created = Avatar.create({ id }, this.game)
+        if (!created) {
+          return false
+        }
+        avatars[id] = created
       } else {
         return false
       }
@@ -263,7 +270,12 @@ export default class Player extends Base {
     let avatar = avatars[id]
     if (!avatar.isAvatar) {
       let data = avatars[id]
-      avatar = avatars[id] = Avatar.create(avatars[id], this.game)
+      let created = Avatar.create(data, this.game)
+      if (!created) {
+        delete avatars[id]
+        return false
+      }
+      avatar = avatars[id] = created
       avatar.setAvatar(data)
     }
     return avatar
@@ -304,7 +316,7 @@ export default class Player extends Base {
   // 获取指定角色的面板数据
   getProfile (id) {
     let avatar = this.getAvatar(id)
-    if (!avatar.isProfile) {
+    if (!avatar || !avatar.isProfile) {
       return false
     }
     return avatar

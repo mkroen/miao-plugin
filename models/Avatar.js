@@ -130,7 +130,7 @@ export default class Avatar extends Base {
 
   static create (ds, game = 'gs') {
     let profile = new Avatar(ds, game)
-    if (!profile) {
+    if (!profile || !profile.char) {
       return false
     }
     return profile
@@ -307,6 +307,9 @@ export default class Avatar extends Base {
   }
 
   setAvatarBase (ds, source = '') {
+    if (!this.char || !this._mysArtis) {
+      return false
+    }
     this._now = new Date() * 1
     this.setBasic(ds, source)
     ds.weapon && this.setWeapon(ds.weapon)
