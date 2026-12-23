@@ -54,6 +54,7 @@ for (const [id, expectedName, expectedElem, expectedWeapon] of [
   const ch = Character.get(id)
   assert.ok(ch, `Character ${id} must exist`)
   assert.equal(ch.name, expectedName)
+  assert.equal(ch.abbr, expectedName, `abbr must be clean display name for ${expectedName}`)
   assert.equal(ch.elem, expectedElem)
   assert.equal(ch.weaponType, expectedWeapon)
   assert.equal(ch.isRelease, true, `${expectedName} must be released`)
