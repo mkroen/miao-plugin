@@ -96,14 +96,11 @@ for (const [id, expectedName, expectedType, queryChar] of [
 const require = createRequire(import.meta.url)
 const template = require('art-template')
 const tplSrc = fs.readFileSync(path.join(pluginRoot, 'resources/common/tpl/avatar-card.html'), 'utf8')
-const htmlLocal = template.render(tplSrc, {
-  $data: [avData[1515], { _res_path: '/res/', cardType: 'mini' }]
-})
+const htmlLocal = template.render(tplSrc, [avData[1515], { _res_path: '/res/', cardType: 'mini' }])
 assert.ok(htmlLocal.includes('url(/res/'), 'Local card must prefix _res_path')
 assert.ok(htmlLocal.includes('耀嘉音'), 'Local card must include character name')
 
-const htmlRemote = template.render(tplSrc, {
-  $data: [{
+const htmlRemote = template.render(tplSrc, [{
     id: 1599,
     name: '未来角色',
     abbr: '未来角色',
@@ -116,8 +113,7 @@ const htmlRemote = template.render(tplSrc, {
     equipmentUnknown: false,
     weapon: { name: '未来光锥', star: 5, affix: 1, img: 'https://act-webstatic.mihoyo.com/test/lc.png' },
     artisSet: { imgs: ['https://act-webstatic.mihoyo.com/test/arti.png'] }
-  }, { _res_path: '/res/', cardType: 'mini' }]
-})
+  }, { _res_path: '/res/', cardType: 'mini' }])
 assert.ok(htmlRemote.includes('url(https://act-webstatic.mihoyo.com/test/1599.png)'), 'Remote fallback URL must not be prefixed')
 assert.ok(htmlRemote.includes('url(https://act-webstatic.mihoyo.com/test/arti.png)'), 'Remote artifact URL must not be prefixed')
 assert.ok(!htmlRemote.includes('/res/https://'), 'Remote fallback URL must never have /res/ prefix')
