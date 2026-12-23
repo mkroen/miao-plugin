@@ -48,8 +48,8 @@ assert.equal(avData[1599], undefined)
 // 2. HSR 4.8 Character & Light Cone integrity
 const pluginRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 for (const [id, expectedName, expectedElem, expectedWeapon] of [
-  [1514, '艾莲', 'ice', '毁灭'],
-  [1515, '耀嘉音', 'quantum', '同谐']
+  [1514, '艾莲', '冰', '毁灭'],
+  [1515, '耀嘉音', '量子', '同谐']
 ]) {
   const ch = Character.get(id)
   assert.ok(ch, `Character ${id} must exist`)
@@ -58,7 +58,7 @@ for (const [id, expectedName, expectedElem, expectedWeapon] of [
   assert.equal(ch.weaponType, expectedWeapon)
   assert.equal(ch.isRelease, true, `${expectedName} must be released`)
   const imgs = ch.getImgs()
-  for (const key of ['face', 'gacha', 'preview']) {
+  for (const key of ['face', 'splash', 'preview']) {
     const rel = imgs[key]?.replace(/^\//, '')
     const full = path.join(pluginRoot, 'resources', rel)
     assert.ok(fs.existsSync(full), `Missing img ${key} for ${expectedName}: ${full}`)
@@ -79,15 +79,15 @@ for (const [id, expectedName, expectedType, queryChar] of [
   assert.equal(Math.round(lv80.atk), 582)
   assert.equal(Math.round(lv80.hp), 953)
   assert.equal(Math.round(lv80.def), 529)
-  const resolvedDirect = resolveItemWikiQuery({ msg: `#星铁${expectedName}`, game: 'sr' })
+  const resolvedDirect = await resolveItemWikiQuery(`*${expectedName}`, '')
   assert.equal(resolvedDirect?.kind, 'weapon', `Direct resolve failed for ${expectedName}`)
   assert.equal(resolvedDirect?.item?.name, expectedName)
-  const resolvedByChar = resolveItemWikiQuery({ msg: `#星铁${queryChar}光锥`, game: 'sr' })
+  const resolvedByChar = await resolveItemWikiQuery(`*${queryChar}光锥`, '')
   assert.equal(resolvedByChar?.kind, 'weapon', `Char sig resolve failed for *${queryChar}光锥`)
   assert.equal(resolvedByChar?.item?.name, expectedName)
   const view = await buildWeaponWikiData(w, 'sr')
   assert.equal(view?.name, expectedName)
-  assert.ok(view?.desc && view.desc.length > 10, `Wiki desc present for ${expectedName}`)
+  assert.ok(view?.story && view.story.length > 10, `Wiki story present for ${expectedName}`)
 }
 
 // 3. avatar-card.html template render check (local + remote fallback)
@@ -113,10 +113,11 @@ const htmlRemote = template.render(tplSrc, {
     gacha: 'https://act-webstatic.mihoyo.com/test/1599.png',
     equipmentUnknown: false,
     weapon: { name: '未来光锥', star: 5, affix: 1, img: 'https://act-webstatic.mihoyo.com/test/lc.png' },
-    artisSet: { imgs: [] }
+    artisSet: { imgs: ['https://act-webstatic.mihoyo.com/test/arti.png'] }
   }, { _res_path: '/res/', cardType: 'mini' }]
 })
 assert.ok(htmlRemote.includes('url(https://act-webstatic.mihoyo.com/test/1599.png)'), 'Remote fallback URL must not be prefixed')
+assert.ok(htmlRemote.includes('url(https://act-webstatic.mihoyo.com/test/arti.png)'), 'Remote artifact URL must not be prefixed')
 assert.ok(!htmlRemote.includes('/res/https://'), 'Remote fallback URL must never have /res/ prefix')
 
 console.log('ALL_UNKNOWN_AVATAR_AND_48_TESTS_PASSED')
