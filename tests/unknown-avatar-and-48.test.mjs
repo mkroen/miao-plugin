@@ -87,7 +87,9 @@ for (const [id, expectedName, expectedType, queryChar] of [
   assert.equal(resolvedByChar?.item?.name, expectedName)
   const view = await buildWeaponWikiData(w, 'sr')
   assert.equal(view?.name, expectedName)
-  assert.ok(view?.story && view.story.length > 10, `Wiki story present for ${expectedName}`)
+  assert.ok(Array.isArray(view?.storySnippetLines) && view.storySnippetLines.length > 0, `Wiki storySnippetLines present for ${expectedName}`)
+  assert.ok(view?.passiveTitle && view?.passiveHtml, `Wiki passive present for ${expectedName}`)
+  assert.equal(view?.sigChar?.name, queryChar, `Wiki sigChar matches ${queryChar}`)
 }
 
 // 3. avatar-card.html template render check (local + remote fallback)
