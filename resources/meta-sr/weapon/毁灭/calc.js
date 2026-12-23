@@ -159,6 +159,18 @@ export default function (staticIdx, keyIdx) {
           }
         }
       }
+    ],
+    雨天请勿排班: [
+      staticIdx(1, 'cdmg'),
+      staticIdx(5, 'recharge'),
+      (tables) => ({
+        title: '【零食】使攻击力提高[atkPct]%，【冰饮】与【好心情】使普攻和终结技无视防御[aIgnore]%',
+        data: {
+          atkPct: tables[2],
+          aIgnore: tables[3] + tables[4],
+          qIgnore: tables[3] + tables[4]
+        }
+      })
     ]
   }
 }
